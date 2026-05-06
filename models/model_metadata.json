@@ -1,0 +1,113 @@
+{
+  "trained_at": "2026-05-06T23:49:37.293243",
+  "best_model": "Random Forest",
+  "feature_count": 52,
+  "feature_names": [
+    "SeniorCitizen",
+    "tenure",
+    "MonthlyCharges",
+    "TotalCharges",
+    "NumServices",
+    "AvgMonthlyCharge",
+    "ChargesPerService",
+    "TenureGroup",
+    "HasMultiServices",
+    "HighValueCustomer",
+    "ContractScore",
+    "gender_Female",
+    "gender_Male",
+    "Partner_No",
+    "Partner_Yes",
+    "Dependents_No",
+    "Dependents_Yes",
+    "PhoneService_No",
+    "PhoneService_Yes",
+    "MultipleLines_No",
+    "MultipleLines_No phone service",
+    "MultipleLines_Yes",
+    "InternetService_DSL",
+    "InternetService_Fiber optic",
+    "InternetService_No",
+    "OnlineSecurity_No",
+    "OnlineSecurity_No internet service",
+    "OnlineSecurity_Yes",
+    "OnlineBackup_No",
+    "OnlineBackup_No internet service"
+  ],
+  "model_results": {
+    "Logistic Regression": {
+      "accuracy": 0.7427,
+      "precision": 0.5774,
+      "recall": 0.7977,
+      "f1_score": 0.6699,
+      "roc_auc": 0.8311,
+      "pr_auc": 0.6967,
+      "cv_roc_auc_mean": 0.8341,
+      "cv_roc_auc_std": 0.0124,
+      "cv_f1_mean": 0.6699,
+      "cv_accuracy_mean": 0.7428,
+      "cv_train_auc_mean": 0.8401,
+      "model_name": "Logistic Regression"
+    },
+    "Random Forest": {
+      "accuracy": 0.755,
+      "precision": 0.6053,
+      "recall": 0.7225,
+      "f1_score": 0.6588,
+      "roc_auc": 0.8392,
+      "pr_auc": 0.7001,
+      "cv_roc_auc_mean": 0.8273,
+      "cv_roc_auc_std": 0.0127,
+      "cv_f1_mean": 0.6566,
+      "cv_accuracy_mean": 0.7496,
+      "cv_train_auc_mean": 0.96,
+      "model_name": "Random Forest",
+      "test_metrics": {
+        "accuracy": 0.7331,
+        "precision": 0.5696,
+        "recall": 0.7549,
+        "f1_score": 0.6493,
+        "roc_auc": 0.8291,
+        "pr_auc": 0.692,
+        "confusion_matrix": [
+          [
+            685,
+            263
+          ],
+          [
+            113,
+            348
+          ]
+        ]
+      }
+    },
+    "XGBoost": {
+      "accuracy": 0.7531,
+      "precision": 0.5899,
+      "recall": 0.8064,
+      "f1_score": 0.6813,
+      "roc_auc": 0.8382,
+      "pr_auc": 0.6951,
+      "cv_roc_auc_mean": 0.8172,
+      "cv_roc_auc_std": 0.0104,
+      "cv_f1_mean": 0.6529,
+      "cv_accuracy_mean": 0.7297,
+      "cv_train_auc_mean": 0.984,
+      "model_name": "XGBoost"
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.7606,
+      "precision": 0.6545,
+      "recall": 0.5694,
+      "f1_score": 0.609,
+      "roc_auc": 0.8372,
+      "pr_auc": 0.6936,
+      "cv_roc_auc_mean": 0.8264,
+      "cv_roc_auc_std": 0.0114,
+      "cv_f1_mean": 0.6118,
+      "cv_accuracy_mean": 0.7573,
+      "cv_train_auc_mean": 0.9526,
+      "model_name": "Gradient Boosting"
+    }
+  }
+}

@@ -1,0 +1,129 @@
+
+project:
+  name: "Customer Churn Prediction System"
+  version: "1.0.0"
+  description: "End-to-end ML pipeline for predicting customer churn"
+  author: "ML Engineering Team"
+
+# ---------------------------
+# Data Configuration
+# ---------------------------
+data:
+  raw_path: "data/raw/customer_data.csv"
+  processed_path: "data/processed/processed_data.csv"
+  test_size: 0.20
+  validation_size: 0.15
+  random_state: 42
+  target_column: "Churn"
+
+# ---------------------------
+# Feature Engineering
+# ---------------------------
+features:
+  numerical:
+    - "tenure"
+    - "MonthlyCharges"
+    - "TotalCharges"
+    - "NumServices"
+    - "AvgMonthlyCharge"
+    - "ChargesPerService"
+    - "TenureGroup"
+
+  categorical:
+    - "gender"
+    - "SeniorCitizen"
+    - "Partner"
+    - "Dependents"
+    - "PhoneService"
+    - "MultipleLines"
+    - "InternetService"
+    - "OnlineSecurity"
+    - "OnlineBackup"
+    - "DeviceProtection"
+    - "TechSupport"
+    - "StreamingTV"
+    - "StreamingMovies"
+    - "Contract"
+    - "PaperlessBilling"
+    - "PaymentMethod"
+
+  drop_columns:
+    - "customerID"
+
+# ---------------------------
+# Model Configuration
+# ---------------------------
+models:
+  logistic_regression:
+    C: 1.0
+    max_iter: 1000
+    solver: "lbfgs"
+    class_weight: "balanced"
+
+  random_forest:
+    n_estimators: 200
+    max_depth: 10
+    min_samples_split: 5
+    min_samples_leaf: 2
+    class_weight: "balanced"
+    random_state: 42
+
+  xgboost:
+    n_estimators: 200
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    scale_pos_weight: 3
+    random_state: 42
+
+  gradient_boosting:
+    n_estimators: 150
+    max_depth: 5
+    learning_rate: 0.05
+    subsample: 0.8
+    random_state: 42
+
+# ---------------------------
+# Hyperparameter Tuning
+# ---------------------------
+tuning:
+  cv_folds: 5
+  scoring: "roc_auc"
+  n_iter: 20
+  verbose: 1
+
+# ---------------------------
+# Model Persistence
+# ---------------------------
+model_registry:
+  models_dir: "models"
+  best_model_name: "best_model.pkl"
+  preprocessor_name: "preprocessor.pkl"
+  metadata_name: "model_metadata.json"
+  version_prefix: "v"
+
+# ---------------------------
+# Evaluation Thresholds
+# ---------------------------
+evaluation:
+  classification_threshold: 0.5
+  min_acceptable_auc: 0.75
+  min_acceptable_f1: 0.65
+
+# ---------------------------
+# Web Application
+# ---------------------------
+web:
+  host: "0.0.0.0"
+  port: 5000
+  debug: false
+  secret_key: "churn-ml-secret-2024"
+
+# ---------------------------
+# Logging
+# ---------------------------
+logging:
+  level: "INFO"
+  format: "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+  log_file: "logs/pipeline.log"

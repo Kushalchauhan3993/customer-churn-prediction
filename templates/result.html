@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ChurnGuard AI — Prediction Result</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="result-page">
+
+<div class="noise"></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-icon">◈</span>
+      <span class="brand-name">ChurnGuard<em>AI</em></span>
+    </div>
+    <nav class="header-meta">
+      <a href="/" class="meta-link">← New Prediction</a>
+      <span class="pill pill--green">● {{ model_info.model_name }}</span>
+    </nav>
+  </div>
+</header>
+
+<!-- ─────────── RESULT HERO ─────────── -->
+<section class="result-hero {% if result.will_churn %}result-hero--churn{% else %}result-hero--retain{% endif %}">
+  <div class="result-hero-inner">
+
+    <div class="verdict-badge">
+      <span class="verdict-icon">{{ result.risk_icon }}</span>
+      <div>
+        <div class="verdict-label">Prediction</div>
+        <div class="verdict-value {% if result.will_churn %}text-red{% else %}text-green{% endif %}">
+          {{ result.prediction }}
+        </div>
+      </div>
+    </div>
+
+    <div class="prob-display">
+      <div class="prob-ring">
+        <svg viewBox="0 0 120 120" class="ring-svg">
+          <circle cx="60" cy="60" r="52" class="ring-track"/>
+          <circle cx="60" cy="60" r="52" class="ring-fill {% if result.will_churn %}ring-fill--churn{% else %}ring-fill--retain{% endif %}"
+                  stroke-dasharray="{{ (result.churn_probability * 327)|round(1) }} 327"
+                  stroke-dashoffset="82"/>
+        </svg>
+        <div class="prob-center">
+          <span class="prob-pct">{{ "%.0f"|format(result.churn_probability * 100) }}%</span>
+          <span class="prob-lbl">churn risk</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="risk-meta">
+      <div class="risk-tier-badge tier-{{ result.risk_tier|lower }}">
+        {{ result.risk_tier }} Risk
+      </div>
+      <p class="risk-message">{{ result.risk_message }}</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─────────── METRICS GRID ─────────── -->
+<div class="result-grid-wrapper">
+  <div class="metrics-row">
+    <div class="metric-card">
+      <div class="metric-val">{{ "%.1f"|format(result.churn_probability * 100) }}%</div>
+      <div class="metric-lbl">Churn Probability</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">{{ "%.1f"|format(result.stay_probability * 100) }}%</div>
+      <div class="metric-lbl">Retention Probability</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">{{ result.risk_tier }}</div>
+      <div class="metric-lbl">Risk Tier</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">{{ "%.0f"|format(result.threshold_used * 100) }}%</div>
+      <div class="metric-lbl">Decision Threshold</div>
+    </div>
+  </div>
+
+  <!-- ── Two column layout ── -->
+  <div class="result-cols">
+
+    <!-- Retention Actions -->
+    <div class="result-card">
+      <h3 class="card-title">🎯 Recommended Actions</h3>
+      {% if result.retention_actions %}
+      <ul class="action-list">
+        {% for action in result.retention_actions %}
+        <li class="action-item">
+          <span class="action-dot"></span>
+          {{ action }}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted">No specific actions required — monitor regularly.</p>
+      {% endif %}
+    </div>
+
+    <!-- Customer Summary -->
+    <div class="result-card">
+      <h3 class="card-title">👤 Customer Data Summary</h3>
+      <div class="data-table">
+        <div class="data-row">
+          <span class="data-key">Contract</span>
+          <span class="data-val">{{ customer.Contract }}</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">Tenure</span>
+          <span class="data-val">{{ customer.tenure }} months</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">Monthly Charges</span>
+          <span class="data-val">${{ customer.MonthlyCharges }}</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">Internet Service</span>
+          <span class="data-val">{{ customer.InternetService }}</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">Payment Method</span>
+          <span class="data-val">{{ customer.PaymentMethod }}</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">Online Security</span>
+          <span class="data-val">{{ customer.OnlineSecurity }}</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">Tech Support</span>
+          <span class="data-val">{{ customer.TechSupport }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Model Info strip ── -->
+  <div class="model-info-strip">
+    <span class="mono">Model: {{ model_info.model_name }}</span>
+    <span class="sep">·</span>
+    <span class="mono">Trained: {{ model_info.trained_at[:10] if model_info.trained_at != "Unknown" else "–" }}</span>
+    <span class="sep">·</span>
+    <span class="mono">Features: {{ model_info.feature_count }}</span>
+  </div>
+
+  <!-- ── Actions ── -->
+  <div class="result-actions">
+    <a href="/" class="btn-secondary">← New Prediction</a>
+    <button onclick="window.print()" class="btn-secondary">🖨 Print Report</button>
+  </div>
+
+</div>
+
+<!-- ─────────── FOOTER ─────────── -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>ChurnGuard AI · End-to-End ML Pipeline</span>
+    <span>GTU ML Project · Month 4</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

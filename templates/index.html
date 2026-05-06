@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChurnGuard AI — Customer Churn Prediction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="noise"></div>
+
+<!-- ─────────── HEADER ─────────── -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-icon">◈</span>
+      <span class="brand-name">ChurnGuard<em>AI</em></span>
+    </div>
+    <nav class="header-meta">
+      <span class="pill {% if model_ready %}pill--green{% else %}pill--red{% endif %}">
+        {% if model_ready %}● Model Ready{% else %}● Model Offline{% endif %}
+      </span>
+      <a href="/api/model/info" class="meta-link" target="_blank">API</a>
+      <a href="/health" class="meta-link" target="_blank">Health</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ─────────── HERO ─────────── -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">Machine Learning · Customer Intelligence</div>
+    <h1 class="hero-title">Predict Churn.<br><span>Retain Revenue.</span></h1>
+    <p class="hero-sub">Enter customer data to instantly score churn probability with AI-powered risk tiers and recommended retention actions.</p>
+  </div>
+  <div class="hero-deco">
+    <div class="deco-ring r1"></div>
+    <div class="deco-ring r2"></div>
+    <div class="deco-ring r3"></div>
+  </div>
+</section>
+
+<!-- ─────────── ALERTS ─────────── -->
+{% if error %}
+<div class="alert alert--error">
+  <span>⚠</span> {{ error }}
+</div>
+{% endif %}
+
+{% if not model_ready %}
+<div class="alert alert--warn">
+  <span>ℹ</span> Model not trained yet. Run <code>python scripts/train_pipeline.py</code> then restart the server.
+</div>
+{% endif %}
+
+<!-- ─────────── FORM ─────────── -->
+<main class="form-shell">
+  <form action="/predict" method="POST" id="predictionForm">
+
+    <!-- Section 1: Demographics -->
+    <div class="form-section">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <div>
+          <h2>Customer Profile</h2>
+          <p>Basic demographic information</p>
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Gender</label>
+          <select name="gender" required>
+            <option value="Male" {% if sample.gender=="Male" %}selected{% endif %}>Male</option>
+            <option value="Female" {% if sample.gender=="Female" %}selected{% endif %}>Female</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Senior Citizen</label>
+          <select name="SeniorCitizen" required>
+            <option value="0" {% if sample.SeniorCitizen==0 %}selected{% endif %}>No</option>
+            <option value="1" {% if sample.SeniorCitizen==1 %}selected{% endif %}>Yes</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Has Partner</label>
+          <select name="Partner" required>
+            <option value="Yes" {% if sample.Partner=="Yes" %}selected{% endif %}>Yes</option>
+            <option value="No" {% if sample.Partner=="No" %}selected{% endif %}>No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Has Dependents</label>
+          <select name="Dependents" required>
+            <option value="Yes" {% if sample.Dependents=="Yes" %}selected{% endif %}>Yes</option>
+            <option value="No" {% if sample.Dependents=="No" %}selected{% endif %}>No</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Account -->
+    <div class="form-section">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <div>
+          <h2>Account Details</h2>
+          <p>Contract and billing information</p>
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Tenure (months)</label>
+          <input type="number" name="tenure" min="0" max="120"
+                 value="{{ sample.tenure }}" required />
+        </div>
+        <div class="field">
+          <label>Contract Type</label>
+          <select name="Contract" required>
+            <option value="Month-to-month" {% if sample.Contract=="Month-to-month" %}selected{% endif %}>Month-to-month</option>
+            <option value="One year" {% if sample.Contract=="One year" %}selected{% endif %}>One year</option>
+            <option value="Two year" {% if sample.Contract=="Two year" %}selected{% endif %}>Two year</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Paperless Billing</label>
+          <select name="PaperlessBilling" required>
+            <option value="Yes" {% if sample.PaperlessBilling=="Yes" %}selected{% endif %}>Yes</option>
+            <option value="No" {% if sample.PaperlessBilling=="No" %}selected{% endif %}>No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Payment Method</label>
+          <select name="PaymentMethod" required>
+            <option value="Electronic check" {% if sample.PaymentMethod=="Electronic check" %}selected{% endif %}>Electronic check</option>
+            <option value="Mailed check" {% if sample.PaymentMethod=="Mailed check" %}selected{% endif %}>Mailed check</option>
+            <option value="Bank transfer (automatic)" {% if sample.PaymentMethod=="Bank transfer (automatic)" %}selected{% endif %}>Bank transfer</option>
+            <option value="Credit card (automatic)" {% if sample.PaymentMethod=="Credit card (automatic)" %}selected{% endif %}>Credit card</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Monthly Charges (₹ / $)</label>
+          <input type="number" name="MonthlyCharges" step="0.01" min="0"
+                 value="{{ sample.MonthlyCharges }}" required />
+        </div>
+        <div class="field">
+          <label>Total Charges</label>
+          <input type="number" name="TotalCharges" step="0.01" min="0"
+                 value="{{ sample.TotalCharges }}" required />
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Services -->
+    <div class="form-section">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <div>
+          <h2>Services Subscribed</h2>
+          <p>Current active services and add-ons</p>
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Phone Service</label>
+          <select name="PhoneService" required>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Multiple Lines</label>
+          <select name="MultipleLines" required>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+            <option value="No phone service">No phone service</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Internet Service</label>
+          <select name="InternetService" id="internetService" required onchange="toggleInternetAddons()">
+            <option value="Fiber optic" {% if sample.InternetService=="Fiber optic" %}selected{% endif %}>Fiber optic</option>
+            <option value="DSL" {% if sample.InternetService=="DSL" %}selected{% endif %}>DSL</option>
+            <option value="No">No Internet</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Online Security</label>
+          <select name="OnlineSecurity" required>
+            <option value="Yes" {% if sample.OnlineSecurity=="Yes" %}selected{% endif %}>Yes</option>
+            <option value="No" {% if sample.OnlineSecurity=="No" %}selected{% endif %}>No</option>
+            <option value="No internet service">No internet service</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Online Backup</label>
+          <select name="OnlineBackup" required>
+            <option value="Yes">Yes</option>
+            <option value="No" selected>No</option>
+            <option value="No internet service">No internet service</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Device Protection</label>
+          <select name="DeviceProtection" required>
+            <option value="Yes">Yes</option>
+            <option value="No" selected>No</option>
+            <option value="No internet service">No internet service</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tech Support</label>
+          <select name="TechSupport" required>
+            <option value="Yes">Yes</option>
+            <option value="No" selected>No</option>
+            <option value="No internet service">No internet service</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Streaming TV</label>
+          <select name="StreamingTV" required>
+            <option value="Yes" {% if sample.StreamingTV=="Yes" %}selected{% endif %}>Yes</option>
+            <option value="No" {% if sample.StreamingTV=="No" %}selected{% endif %}>No</option>
+            <option value="No internet service">No internet service</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Streaming Movies</label>
+          <select name="StreamingMovies" required>
+            <option value="Yes" {% if sample.StreamingMovies=="Yes" %}selected{% endif %}>Yes</option>
+            <option value="No" {% if sample.StreamingMovies=="No" %}selected{% endif %}>No</option>
+            <option value="No internet service">No internet service</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="form-submit-area">
+      <button type="submit" class="btn-predict" {% if not model_ready %}disabled{% endif %}>
+        <span class="btn-text">Predict Churn Risk</span>
+        <span class="btn-icon">→</span>
+      </button>
+      <p class="submit-note">Powered by {{ "XGBoost / Random Forest / Logistic Regression" }}</p>
+    </div>
+
+  </form>
+</main>
+
+<!-- ─────────── FOOTER ─────────── -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>ChurnGuard AI · End-to-End ML Pipeline</span>
+    <span>GTU ML Project · Month 4</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

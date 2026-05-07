@@ -1,6 +1,6 @@
 # ChurnGuard AI — End-to-End Customer Churn Prediction System
 
-> \*\*GTU ML Internship · Month 4 Project\*\* | Option 2: Customer Churn Prediction  
+> \*\* ML Internship · Month 4 Project\*\* | Option 2: Customer Churn Prediction  
 > A production-ready machine learning pipeline that predicts which telecom customers are at risk of churning — with a web interface, REST API, full test suite, and deployment guide.
 
 \---
